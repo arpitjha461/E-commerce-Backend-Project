@@ -479,6 +479,7 @@ The current payment controller does not accept a request body for payment creati
 | PUT | `/inventory/{id}` | Set available stock | ADMIN |
 | PUT | `/inventory/{productId}/reserve` | Reserve stock | ADMIN under current URL security rule |
 | GET | `/inventory/{productId}` | Retrieve inventory for a product | Authenticated |
+| GET | `/inventory/low-stock?threshold={threshold}` | List products at or below an available-stock threshold (defaults to 5) | Authenticated |
 
 Example stock update (confirm exact field validation in `InventoryRequestDTO`):
 
