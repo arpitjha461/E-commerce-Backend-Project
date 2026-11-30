@@ -411,6 +411,7 @@ Use the token returned by login in the Authorization header for protected reques
 |---|---|---|---|
 | POST | `/categories` | Create category | ADMIN |
 | GET | `/categories` | List categories | USER / ADMIN |
+| GET | `/categories/search?keyword={keyword}` | Search category names and descriptions (case-insensitive) | USER / ADMIN |
 | GET | `/categories/{id}` | Retrieve category | USER / ADMIN |
 | PUT | `/categories/{id}` | Update category | ADMIN |
 | DELETE | `/categories/{id}` | Delete category | ADMIN |
@@ -478,6 +479,7 @@ The current payment controller does not accept a request body for payment creati
 | PUT | `/inventory/{id}` | Set available stock | ADMIN |
 | PUT | `/inventory/{productId}/reserve` | Reserve stock | ADMIN under current URL security rule |
 | GET | `/inventory/{productId}` | Retrieve inventory for a product | Authenticated |
+| GET | `/inventory/low-stock?threshold={threshold}` | List products at or below an available-stock threshold (defaults to 5) | Authenticated |
 
 Example stock update (confirm exact field validation in `InventoryRequestDTO`):
 
@@ -608,7 +610,15 @@ Run the automated tests from the `ecommerce/` directory:
 ./mvnw test
 ```
 
-The repository currently includes Spring Boot application test scaffolding and a security configuration test. The Maven file includes Spring Boot Test and Spring Security Test dependencies.
+The automated test suite includes:
+
+- **Service tests:** product, category, and inventory service behavior.
+- **DTO validation tests:** product and inventory request validation.
+- **Security tests:** security configuration behavior.
+- **Exception handling tests:** structured error response mapping.
+- **Application test:** Spring Boot application test scaffolding.
+
+These tests provide focused coverage of selected service, validation, security, and exception-handling scenarios; they do not imply complete end-to-end coverage of every API workflow.
 
 API workflows can also be exercised manually with Postman. Important scenarios include:
 

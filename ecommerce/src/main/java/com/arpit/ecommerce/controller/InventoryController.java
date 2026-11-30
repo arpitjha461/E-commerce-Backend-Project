@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/inventory")
 @Tag(
@@ -62,6 +64,22 @@ public class InventoryController {
             @Valid @RequestBody ReserveStockRequestDTO requestDTO) {
         String message = inventoryService.setReserveStock(productId, requestDTO.getQuantity());
         return ResponseEntity.ok(message);
+    }
+
+    @GetMapping("/low-stock")
+    @Operation(
+            summary = "Get low-stock inventory",
+            description = "Lists products whose available stock is less than or equal to the supplied threshold. Defaults to 5 units."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Low-stock inventory retrieved successfully"),
+            @ApiResponse(responseCode = "400", description = "Threshold cannot be negative"),
+            @ApiResponse(responseCode = "401", description = "Authentication is required")
+    })
+    public ResponseEntity<List<InventoryResponseDTO>> getLowStockInventory(
+            @Parameter(description = "Maximum available stock to include", example = "5")
+            @RequestParam(defaultValue = "5") Integer threshold) {
+        return ResponseEntity.ok(inventoryService.getLowStockInventory(threshold));
     }
 
     @GetMapping("/{productId}")

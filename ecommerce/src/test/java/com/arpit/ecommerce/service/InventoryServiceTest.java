@@ -1,15 +1,62 @@
 package com.arpit.ecommerce.service;
 
+import com.arpit.ecommerce.dto.response.InventoryResponseDTO;
+import com.arpit.ecommerce.entity.Inventory;
+import com.arpit.ecommerce.entity.Product;
 import com.arpit.ecommerce.exception.InsufficientStockException;
+import com.arpit.ecommerce.repository.InventoryRepository;
 import com.arpit.ecommerce.exception.InvalidReleaseOperationException;
 import com.arpit.ecommerce.exception.InvalidSaleOperationException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+@ExtendWith(MockitoExtension.class)
 class InventoryServiceTest {
 
-    private final InventoryService inventoryService = new InventoryService();
+    @Mock
+    private InventoryRepository inventoryRepository;
+
+    @InjectMocks
+    private InventoryService inventoryService;
+
+    @Test
+    void getLowStockInventoryReturnsProductsAtOrBelowThreshold() {
+        Product product = new Product();
+        product.setId(12L);
+        Inventory inventory = new Inventory();
+        inventory.setProduct(product);
+        inventory.setAvailableStock(3);
+        inventory.setReservedStock(2);
+        when(inventoryRepository.findByAvailableStockLessThanEqual(5))
+                .thenReturn(List.of(inventory));
+
+        List<InventoryResponseDTO> results = inventoryService.getLowStockInventory(5);
+
+        assertEquals(1, results.size());
+        assertEquals(12L, results.get(0).getProductId());
+        assertEquals(3, results.get(0).getAvailableStock());
+        assertEquals(2, results.get(0).getReservedStock());
+        verify(inventoryRepository).findByAvailableStockLessThanEqual(5);
+    }
+
+    @Test
+    void getLowStockInventoryRejectsNegativeThreshold() {
+        assertThrows(InsufficientStockException.class,
+                () -> inventoryService.getLowStockInventory(-1));
+        verifyNoInteractions(inventoryRepository);
+    }
 
     @Test
     void setAvailableStockRejectsNullValue() {
