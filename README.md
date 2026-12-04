@@ -481,6 +481,35 @@ The current payment controller does not accept a request body for payment creati
 | GET | `/inventory/{productId}` | Retrieve inventory for a product | Authenticated |
 | GET | `/inventory/low-stock?threshold={threshold}` | List products at or below an available-stock threshold (defaults to 5) | Authenticated |
 
+The low-stock lookup uses an **inclusive** threshold: a product is returned when `availableStock <= threshold`. If the query parameter is omitted, the threshold defaults to `5`. A threshold of `0` is valid and returns products with no available stock; a negative threshold is rejected.
+
+Example request:
+
+```bash
+curl --request GET \
+  --url "http://localhost:8765/inventory/low-stock?threshold=5" \
+  --header "Authorization: Bearer <your_jwt_token>"
+```
+
+Example successful response:
+
+```json
+[
+  {
+    "productId": 12,
+    "availableStock": 2,
+    "reservedStock": 3
+  },
+  {
+    "productId": 18,
+    "availableStock": 5,
+    "reservedStock": 0
+  }
+]
+```
+
+The response is an array of inventory records. An empty array (`[]`) means no inventory records matched the threshold. The endpoint requires authentication; use a valid bearer token as shown above.
+
 Example stock update (confirm exact field validation in `InventoryRequestDTO`):
 
 ```json
