@@ -52,6 +52,44 @@ class InventoryServiceTest {
     }
 
     @Test
+    void getLowStockInventoryIncludesZeroStockWhenThresholdIsZero() {
+        Product product = new Product();
+        product.setId(18L);
+        Inventory inventory = new Inventory();
+        inventory.setProduct(product);
+        inventory.setAvailableStock(0);
+        inventory.setReservedStock(4);
+        when(inventoryRepository.findByAvailableStockLessThanEqual(0))
+                .thenReturn(List.of(inventory));
+
+        List<InventoryResponseDTO> results = inventoryService.getLowStockInventory(0);
+
+        assertEquals(1, results.size());
+        assertEquals(18L, results.get(0).getProductId());
+        assertEquals(0, results.get(0).getAvailableStock());
+        assertEquals(4, results.get(0).getReservedStock());
+        verify(inventoryRepository).findByAvailableStockLessThanEqual(0);
+    }
+
+    @Test
+    void getLowStockInventoryReturnsEmptyListWhenNoProductsMatch() {
+        when(inventoryRepository.findByAvailableStockLessThanEqual(3))
+                .thenReturn(List.of());
+
+        List<InventoryResponseDTO> results = inventoryService.getLowStockInventory(3);
+
+        assertEquals(0, results.size());
+        verify(inventoryRepository).findByAvailableStockLessThanEqual(3);
+    }
+
+    @Test
+    void getLowStockInventoryRejectsNullThreshold() {
+        assertThrows(InsufficientStockException.class,
+                () -> inventoryService.getLowStockInventory(null));
+        verifyNoInteractions(inventoryRepository);
+    }
+
+    @Test
     void getLowStockInventoryRejectsNegativeThreshold() {
         assertThrows(InsufficientStockException.class,
                 () -> inventoryService.getLowStockInventory(-1));
