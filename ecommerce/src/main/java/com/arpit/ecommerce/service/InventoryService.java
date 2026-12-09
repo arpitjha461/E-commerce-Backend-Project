@@ -89,11 +89,7 @@ public class InventoryService {
         List<Inventory> inventories = inventoryRepository.findByAvailableStockLessThanEqual(threshold);
         List<InventoryResponseDTO> results = new ArrayList<>(inventories.size());
         for (Inventory inventory : inventories) {
-            InventoryResponseDTO responseDTO = new InventoryResponseDTO();
-            responseDTO.setProductId(inventory.getProduct().getId());
-            responseDTO.setAvailableStock(inventory.getAvailableStock());
-            responseDTO.setReservedStock(inventory.getReservedStock());
-            results.add(responseDTO);
+            results.add(mapToResponseDTO(inventory));
         }
         return results;
     }
@@ -105,6 +101,10 @@ public class InventoryService {
                         new InventoryNotFoundException(
                                 "Inventory not found for product Id: " + productId));
 
+        return mapToResponseDTO(inventory);
+    }
+
+    private InventoryResponseDTO mapToResponseDTO(Inventory inventory) {
         InventoryResponseDTO responseDTO = new InventoryResponseDTO();
         responseDTO.setProductId(inventory.getProduct().getId());
         responseDTO.setAvailableStock(inventory.getAvailableStock());
