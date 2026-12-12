@@ -8,6 +8,9 @@ import com.arpit.ecommerce.exception.InvalidSaleOperationException;
 import com.arpit.ecommerce.exception.InventoryNotFoundException;
 import com.arpit.ecommerce.repository.InventoryRepository;
 import jakarta.transaction.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -78,6 +81,19 @@ public class InventoryService {
         inventoryRepository.save(inventory);
     }
 
+    public List<InventoryResponseDTO> getLowStockInventory(Integer threshold) {
+        if (threshold == null || threshold < 0) {
+            throw new InsufficientStockException("Low-stock threshold cannot be negative or null");
+        }
+
+        List<Inventory> inventories = inventoryRepository.findByAvailableStockLessThanEqual(threshold);
+        List<InventoryResponseDTO> results = new ArrayList<>(inventories.size());
+        for (Inventory inventory : inventories) {
+            results.add(mapToResponseDTO(inventory));
+        }
+        return results;
+    }
+
     public InventoryResponseDTO getInventory(Long productId) {
 
         Inventory inventory = inventoryRepository.findByProductId(productId)
@@ -85,6 +101,10 @@ public class InventoryService {
                         new InventoryNotFoundException(
                                 "Inventory not found for product Id: " + productId));
 
+        return mapToResponseDTO(inventory);
+    }
+
+    private InventoryResponseDTO mapToResponseDTO(Inventory inventory) {
         InventoryResponseDTO responseDTO = new InventoryResponseDTO();
         responseDTO.setProductId(inventory.getProduct().getId());
         responseDTO.setAvailableStock(inventory.getAvailableStock());

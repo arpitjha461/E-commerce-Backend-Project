@@ -116,6 +116,15 @@ class ProductServiceTest {
     }
 
     @Test
+    void searchProductsReturnsEmptyListForNullKeywordWithoutQueryingRepository() {
+        assertEquals(List.of(), productService.searchProducts(null));
+
+        verify(productRepository, never())
+                .findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
+                        anyString(), anyString());
+    }
+
+    @Test
     void deleteProductReturnsReadableSuccessMessage() {
         Product product = new Product();
         product.setId(101L);
